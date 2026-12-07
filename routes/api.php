@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\Admin\BannerSlideController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\BannerController;
+use App\Http\Controllers\Api\Admin\OfferController as AdminOfferController;
+use App\Http\Controllers\Api\OfferController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('banner', [BannerController::class, 'show']);
+Route::get('offers', [OfferController::class, 'index']);
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +47,18 @@ Route::prefix('admin')->group(function () {
             Route::post('slides', [BannerSlideController::class, 'store']);
             Route::put('slides/{slide}', [BannerSlideController::class, 'update']);
             Route::delete('slides/{slide}', [BannerSlideController::class, 'destroy']);
+        });
+
+
+
+                Route::middleware('permission:home')->prefix('offers')->group(function () {
+            Route::get('/', [AdminOfferController::class, 'index']);
+            Route::put('settings', [AdminOfferController::class, 'updateSettings']);
+            // reorder age, karon {offer} er sathe gulie na jay
+            Route::post('reorder', [AdminOfferController::class, 'reorder']);
+            Route::post('/', [AdminOfferController::class, 'store']);
+            Route::put('{offer}', [AdminOfferController::class, 'update'])->whereNumber('offer');
+            Route::delete('{offer}', [AdminOfferController::class, 'destroy'])->whereNumber('offer');
         });
 
         /* Pore notun admin API emon kore add koro:
