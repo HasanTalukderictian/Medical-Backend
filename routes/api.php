@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\Admin\UserController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Api\OfferController;
+use App\Http\Controllers\Api\Admin\HomePackageController as AdminHomePackageController;
+use App\Http\Controllers\Api\HomePackageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('banner', [BannerController::class, 'show']);
 Route::get('offers', [OfferController::class, 'index']);
-
+Route::get('home-packages', [HomePackageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -59,6 +61,18 @@ Route::prefix('admin')->group(function () {
             Route::post('/', [AdminOfferController::class, 'store']);
             Route::put('{offer}', [AdminOfferController::class, 'update'])->whereNumber('offer');
             Route::delete('{offer}', [AdminOfferController::class, 'destroy'])->whereNumber('offer');
+        });
+
+
+
+                Route::middleware('permission:home')->prefix('home-packages')->group(function () {
+            Route::get('/', [AdminHomePackageController::class, 'index']);
+            Route::put('settings', [AdminHomePackageController::class, 'updateSettings']);
+            // reorder age, karon {package} er sathe gulie na jay
+            Route::post('reorder', [AdminHomePackageController::class, 'reorder']);
+            Route::post('/', [AdminHomePackageController::class, 'store']);
+            Route::put('{package}', [AdminHomePackageController::class, 'update'])->whereNumber('package');
+            Route::delete('{package}', [AdminHomePackageController::class, 'destroy'])->whereNumber('package');
         });
 
         /* Pore notun admin API emon kore add koro:
