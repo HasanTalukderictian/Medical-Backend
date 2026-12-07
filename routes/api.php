@@ -1,32 +1,49 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\BannerController as AdminBannerController;
+use App\Http\Controllers\Api\Admin\BannerSlideController;
 use App\Http\Controllers\Api\Admin\RoleController;
 use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\BannerController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| WEBSITE (public, login lage na)
+|--------------------------------------------------------------------------
+*/
+Route::get('banner', [BannerController::class, 'show']);
 
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
 |--------------------------------------------------------------------------
-| Tomar purono admin login / logout route thakle sheta muche ei block ta dao.
-| Website er onno API route gula (jodi thake) eitar upore / niche jemon ache rakho.
 */
-
 Route::prefix('admin')->group(function () {
 
-    // Login: 1 minute e 5 bar er beshi chesta korle 429 (RouteServiceProvider e 'admin-login')
+    // Login: 1 minute e 5 bar er beshi chesta korle 429
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:admin-login');
 
-    // Login kora + active user
+    // ===== Ei group er bhitore shob route e login (token) lage =====
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
 
-        // Users & Roles: shudhu "users" permission thakle
+        // Users & Roles: "users" permission
         Route::middleware('permission:users')->group(function () {
             Route::apiResource('users', UserController::class);
             Route::apiResource('roles', RoleController::class);
+        });
+
+        // Home > Banner: "home" permission
+        Route::middleware('permission:home')->prefix('banner')->group(function () {
+            Route::get('/', [AdminBannerController::class, 'show']);
+            Route::put('settings', [AdminBannerController::class, 'updateSettings']);
+            Route::post('slides/reorder', [BannerSlideController::class, 'reorder']);
+            Route::post('slides', [BannerSlideController::class, 'store']);
+            Route::put('slides/{slide}', [BannerSlideController::class, 'update']);
+            Route::delete('slides/{slide}', [BannerSlideController::class, 'destroy']);
         });
 
         /* Pore notun admin API emon kore add koro:
