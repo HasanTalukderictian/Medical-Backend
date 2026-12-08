@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Cache;
 /**
  * WEBSITE (public, login lage na)
  * GET /api/offers  -> heading + shudhu active card (order onujayi)
- * Cache e thake, admin kichu bodlale cache nije thekei muche jay.
+ * Server cache e thake, admin kichu bodlale cache nije thekei muche jay.
+ * Browser ke bola hoy prottek bar notun data niye ashte (no-cache).
  */
 class OfferController extends Controller
 {
@@ -31,6 +32,6 @@ class OfferController extends Controller
 
         return response()
             ->json(['status' => true, 'data' => $data])
-            ->header('Cache-Control', 'public, max-age=60');
+            ->header('Cache-Control', 'no-cache, must-revalidate');
     }
 }

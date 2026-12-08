@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Api\OfferController;
 use App\Http\Controllers\Api\Admin\HomePackageController as AdminHomePackageController;
 use App\Http\Controllers\Api\HomePackageController;
+use App\Http\Controllers\Api\AchievementController;
+use App\Http\Controllers\Api\Admin\AchievementController as AdminAchievementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('banner', [BannerController::class, 'show']);
 Route::get('offers', [OfferController::class, 'index']);
+Route::get('achievements', [AchievementController::class, 'index']);
 Route::get('home-packages', [HomePackageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
@@ -74,6 +77,23 @@ Route::prefix('admin')->group(function () {
             Route::put('{package}', [AdminHomePackageController::class, 'update'])->whereNumber('package');
             Route::delete('{package}', [AdminHomePackageController::class, 'destroy'])->whereNumber('package');
         });
+
+
+
+        Route::middleware('permission:home')->prefix('achievements')->group(function () {
+    Route::get('/', [AdminAchievementController::class, 'index']);
+    Route::put('settings', [AdminAchievementController::class, 'updateSettings']);
+
+    // reorder age, karon {achievement} er sathe gulie na jay
+    Route::post('reorder', [AdminAchievementController::class, 'reorder']);
+    Route::post('/', [AdminAchievementController::class, 'store']);
+    Route::put('{achievement}', [AdminAchievementController::class, 'update'])->whereNumber('achievement');
+    Route::delete('{achievement}', [AdminAchievementController::class, 'destroy'])->whereNumber('achievement');
+});
+
+
+
+
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
