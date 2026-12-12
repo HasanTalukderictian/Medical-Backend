@@ -26,6 +26,12 @@ use App\Http\Controllers\Api\Admin\AboutController as AdminAboutController;
 use App\Http\Controllers\Api\Admin\AboutStatController;
 use App\Http\Controllers\Api\Admin\AboutPointController;
 use App\Http\Controllers\Api\Admin\AboutReasonController;
+use App\Http\Controllers\Api\SisterPageController;
+use App\Http\Controllers\Api\Admin\SisterController;
+use App\Http\Controllers\Api\Admin\SisterConcernController;
+use App\Http\Controllers\Api\Admin\SisterStatController;
+use App\Http\Controllers\Api\Admin\SisterJourneyStepController;
+use App\Http\Controllers\Api\Admin\SisterValueController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -42,6 +48,7 @@ Route::get('online-consultation', [OnlineConsultationController::class, 'show'])
 Route::get('testimonials', [TestimonialController::class, 'index']);
 Route::get('about', [AboutController::class, 'index']);
 Route::get('team', [TeamController::class, 'index']);
+Route::get('sister-concerns', [SisterPageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -173,6 +180,31 @@ Route::prefix('admin')->group(function () {
             Route::delete('reasons/{reason}', [AboutReasonController::class, 'destroy'])->whereNumber('reason');
         });
 
+
+                Route::middleware('permission:company')->prefix('sister-concerns')->group(function () {
+            Route::get('/', [SisterController::class, 'index']);
+            Route::put('settings', [SisterController::class, 'updateSettings']);
+
+            Route::post('companies/reorder', [SisterConcernController::class, 'reorder']);
+            Route::post('companies', [SisterConcernController::class, 'store']);
+            Route::put('companies/{concern}', [SisterConcernController::class, 'update'])->whereNumber('concern');
+            Route::delete('companies/{concern}', [SisterConcernController::class, 'destroy'])->whereNumber('concern');
+
+            Route::post('stats/reorder', [SisterStatController::class, 'reorder']);
+            Route::post('stats', [SisterStatController::class, 'store']);
+            Route::put('stats/{stat}', [SisterStatController::class, 'update'])->whereNumber('stat');
+            Route::delete('stats/{stat}', [SisterStatController::class, 'destroy'])->whereNumber('stat');
+
+            Route::post('journey/reorder', [SisterJourneyStepController::class, 'reorder']);
+            Route::post('journey', [SisterJourneyStepController::class, 'store']);
+            Route::put('journey/{step}', [SisterJourneyStepController::class, 'update'])->whereNumber('step');
+            Route::delete('journey/{step}', [SisterJourneyStepController::class, 'destroy'])->whereNumber('step');
+
+            Route::post('values/reorder', [SisterValueController::class, 'reorder']);
+            Route::post('values', [SisterValueController::class, 'store']);
+            Route::put('values/{value}', [SisterValueController::class, 'update'])->whereNumber('value');
+            Route::delete('values/{value}', [SisterValueController::class, 'destroy'])->whereNumber('value');
+        });
 
 
 
