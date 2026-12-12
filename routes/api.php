@@ -32,6 +32,10 @@ use App\Http\Controllers\Api\Admin\SisterConcernController;
 use App\Http\Controllers\Api\Admin\SisterStatController;
 use App\Http\Controllers\Api\Admin\SisterJourneyStepController;
 use App\Http\Controllers\Api\Admin\SisterValueController;
+use App\Http\Controllers\Api\GalleryPageController;
+use App\Http\Controllers\Api\Admin\GalleryController;
+use App\Http\Controllers\Api\Admin\GalleryCategoryController;
+use App\Http\Controllers\Api\Admin\GalleryPhotoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,6 +53,7 @@ Route::get('testimonials', [TestimonialController::class, 'index']);
 Route::get('about', [AboutController::class, 'index']);
 Route::get('team', [TeamController::class, 'index']);
 Route::get('sister-concerns', [SisterPageController::class, 'index']);
+Route::get('gallery', [GalleryPageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -204,6 +209,23 @@ Route::prefix('admin')->group(function () {
             Route::post('values', [SisterValueController::class, 'store']);
             Route::put('values/{value}', [SisterValueController::class, 'update'])->whereNumber('value');
             Route::delete('values/{value}', [SisterValueController::class, 'destroy'])->whereNumber('value');
+        });
+
+
+                Route::middleware('permission:media')->prefix('gallery')->group(function () {
+            Route::get('/', [GalleryController::class, 'index']);
+            Route::put('settings', [GalleryController::class, 'updateSettings']);
+
+            Route::post('categories/reorder', [GalleryCategoryController::class, 'reorder']);
+            Route::post('categories', [GalleryCategoryController::class, 'store']);
+            Route::put('categories/{category}', [GalleryCategoryController::class, 'update'])->whereNumber('category');
+            Route::delete('categories/{category}', [GalleryCategoryController::class, 'destroy'])->whereNumber('category');
+
+            Route::post('photos/reorder', [GalleryPhotoController::class, 'reorder']);
+            Route::post('photos/batch', [GalleryPhotoController::class, 'batch']);
+            Route::post('photos', [GalleryPhotoController::class, 'store']);
+            Route::put('photos/{photo}', [GalleryPhotoController::class, 'update'])->whereNumber('photo');
+            Route::delete('photos/{photo}', [GalleryPhotoController::class, 'destroy'])->whereNumber('photo');
         });
 
 
