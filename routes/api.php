@@ -21,6 +21,11 @@ use App\Http\Controllers\Api\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Api\Admin\TeamMemberController;
 use App\Http\Controllers\Api\Admin\TeamDepartmentController;
 use App\Http\Controllers\Api\Admin\TeamValueController;
+use App\Http\Controllers\Api\AboutController;
+use App\Http\Controllers\Api\Admin\AboutController as AdminAboutController;
+use App\Http\Controllers\Api\Admin\AboutStatController;
+use App\Http\Controllers\Api\Admin\AboutPointController;
+use App\Http\Controllers\Api\Admin\AboutReasonController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +40,7 @@ Route::get('achievements', [AchievementController::class, 'index']);
 Route::get('home-packages', [HomePackageController::class, 'index']);
 Route::get('online-consultation', [OnlineConsultationController::class, 'show']);
 Route::get('testimonials', [TestimonialController::class, 'index']);
+Route::get('about', [AboutController::class, 'index']);
 Route::get('team', [TeamController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
@@ -143,6 +149,28 @@ Route::prefix('admin')->group(function () {
             Route::post('values', [TeamValueController::class, 'store']);
             Route::put('values/{value}', [TeamValueController::class, 'update'])->whereNumber('value');
             Route::delete('values/{value}', [TeamValueController::class, 'destroy'])->whereNumber('value');
+        });
+
+
+
+                Route::middleware('permission:company')->prefix('about')->group(function () {
+            Route::get('/', [AdminAboutController::class, 'index']);
+            Route::put('settings', [AdminAboutController::class, 'updateSettings']);
+
+            Route::post('stats/reorder', [AboutStatController::class, 'reorder']);
+            Route::post('stats', [AboutStatController::class, 'store']);
+            Route::put('stats/{stat}', [AboutStatController::class, 'update'])->whereNumber('stat');
+            Route::delete('stats/{stat}', [AboutStatController::class, 'destroy'])->whereNumber('stat');
+
+            Route::post('points/reorder', [AboutPointController::class, 'reorder']);
+            Route::post('points', [AboutPointController::class, 'store']);
+            Route::put('points/{point}', [AboutPointController::class, 'update'])->whereNumber('point');
+            Route::delete('points/{point}', [AboutPointController::class, 'destroy'])->whereNumber('point');
+
+            Route::post('reasons/reorder', [AboutReasonController::class, 'reorder']);
+            Route::post('reasons', [AboutReasonController::class, 'store']);
+            Route::put('reasons/{reason}', [AboutReasonController::class, 'update'])->whereNumber('reason');
+            Route::delete('reasons/{reason}', [AboutReasonController::class, 'destroy'])->whereNumber('reason');
         });
 
 
