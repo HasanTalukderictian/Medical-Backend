@@ -12,6 +12,10 @@ use App\Http\Controllers\Api\Admin\HomePackageController as AdminHomePackageCont
 use App\Http\Controllers\Api\HomePackageController;
 use App\Http\Controllers\Api\AchievementController;
 use App\Http\Controllers\Api\Admin\AchievementController as AdminAchievementController;
+use App\Http\Controllers\Api\OnlineConsultationController;
+use App\Http\Controllers\Api\Admin\OnlineConsultationController as AdminOnlineConsultationController;
+use App\Http\Controllers\Api\TestimonialController;
+use App\Http\Controllers\Api\Admin\TestimonialController as AdminTestimonialController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,10 +23,13 @@ use Illuminate\Support\Facades\Route;
 | WEBSITE (public, login lage na)
 |--------------------------------------------------------------------------
 */
+
 Route::get('banner', [BannerController::class, 'show']);
 Route::get('offers', [OfferController::class, 'index']);
 Route::get('achievements', [AchievementController::class, 'index']);
 Route::get('home-packages', [HomePackageController::class, 'index']);
+Route::get('online-consultation', [OnlineConsultationController::class, 'show']);
+Route::get('testimonials', [TestimonialController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -56,7 +63,7 @@ Route::prefix('admin')->group(function () {
 
 
 
-                Route::middleware('permission:home')->prefix('offers')->group(function () {
+        Route::middleware('permission:home')->prefix('offers')->group(function () {
             Route::get('/', [AdminOfferController::class, 'index']);
             Route::put('settings', [AdminOfferController::class, 'updateSettings']);
             // reorder age, karon {offer} er sathe gulie na jay
@@ -68,7 +75,7 @@ Route::prefix('admin')->group(function () {
 
 
 
-                Route::middleware('permission:home')->prefix('home-packages')->group(function () {
+        Route::middleware('permission:home')->prefix('home-packages')->group(function () {
             Route::get('/', [AdminHomePackageController::class, 'index']);
             Route::put('settings', [AdminHomePackageController::class, 'updateSettings']);
             // reorder age, karon {package} er sathe gulie na jay
@@ -81,16 +88,34 @@ Route::prefix('admin')->group(function () {
 
 
         Route::middleware('permission:home')->prefix('achievements')->group(function () {
-    Route::get('/', [AdminAchievementController::class, 'index']);
-    Route::put('settings', [AdminAchievementController::class, 'updateSettings']);
+            Route::get('/', [AdminAchievementController::class, 'index']);
+            Route::put('settings', [AdminAchievementController::class, 'updateSettings']);
 
-    // reorder age, karon {achievement} er sathe gulie na jay
-    Route::post('reorder', [AdminAchievementController::class, 'reorder']);
-    Route::post('/', [AdminAchievementController::class, 'store']);
-    Route::put('{achievement}', [AdminAchievementController::class, 'update'])->whereNumber('achievement');
-    Route::delete('{achievement}', [AdminAchievementController::class, 'destroy'])->whereNumber('achievement');
-});
+            // reorder age, karon {achievement} er sathe gulie na jay
+            Route::post('reorder', [AdminAchievementController::class, 'reorder']);
+            Route::post('/', [AdminAchievementController::class, 'store']);
+            Route::put('{achievement}', [AdminAchievementController::class, 'update'])->whereNumber('achievement');
+            Route::delete('{achievement}', [AdminAchievementController::class, 'destroy'])->whereNumber('achievement');
+        });
 
+
+
+
+        Route::middleware('permission:home')->prefix('online-consultation')->group(function () {
+            Route::get('/', [AdminOnlineConsultationController::class, 'show']);
+            Route::put('/', [AdminOnlineConsultationController::class, 'update']);
+        });
+
+
+
+        Route::middleware('permission:home')->prefix('testimonials')->group(function () {
+            Route::get('/', [AdminTestimonialController::class, 'index']);
+            Route::put('settings', [AdminTestimonialController::class, 'updateSettings']);
+            Route::post('reorder', [AdminTestimonialController::class, 'reorder']);
+            Route::post('/', [AdminTestimonialController::class, 'store']);
+            Route::put('{testimonial}', [AdminTestimonialController::class, 'update'])->whereNumber('testimonial');
+            Route::delete('{testimonial}', [AdminTestimonialController::class, 'destroy'])->whereNumber('testimonial');
+        });
 
 
 
