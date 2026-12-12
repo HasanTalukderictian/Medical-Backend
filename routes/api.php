@@ -16,6 +16,11 @@ use App\Http\Controllers\Api\OnlineConsultationController;
 use App\Http\Controllers\Api\Admin\OnlineConsultationController as AdminOnlineConsultationController;
 use App\Http\Controllers\Api\TestimonialController;
 use App\Http\Controllers\Api\Admin\TestimonialController as AdminTestimonialController;
+use App\Http\Controllers\Api\TeamController;
+use App\Http\Controllers\Api\Admin\TeamController as AdminTeamController;
+use App\Http\Controllers\Api\Admin\TeamMemberController;
+use App\Http\Controllers\Api\Admin\TeamDepartmentController;
+use App\Http\Controllers\Api\Admin\TeamValueController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,6 +35,7 @@ Route::get('achievements', [AchievementController::class, 'index']);
 Route::get('home-packages', [HomePackageController::class, 'index']);
 Route::get('online-consultation', [OnlineConsultationController::class, 'show']);
 Route::get('testimonials', [TestimonialController::class, 'index']);
+Route::get('team', [TeamController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -115,6 +121,28 @@ Route::prefix('admin')->group(function () {
             Route::post('/', [AdminTestimonialController::class, 'store']);
             Route::put('{testimonial}', [AdminTestimonialController::class, 'update'])->whereNumber('testimonial');
             Route::delete('{testimonial}', [AdminTestimonialController::class, 'destroy'])->whereNumber('testimonial');
+        });
+
+
+
+        Route::middleware('permission:company')->prefix('team')->group(function () {
+            Route::get('/', [AdminTeamController::class, 'index']);
+            Route::put('settings', [AdminTeamController::class, 'updateSettings']);
+
+            Route::post('members/reorder', [TeamMemberController::class, 'reorder']);
+            Route::post('members', [TeamMemberController::class, 'store']);
+            Route::put('members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member');
+            Route::delete('members/{member}', [TeamMemberController::class, 'destroy'])->whereNumber('member');
+
+            Route::post('departments/reorder', [TeamDepartmentController::class, 'reorder']);
+            Route::post('departments', [TeamDepartmentController::class, 'store']);
+            Route::put('departments/{department}', [TeamDepartmentController::class, 'update'])->whereNumber('department');
+            Route::delete('departments/{department}', [TeamDepartmentController::class, 'destroy'])->whereNumber('department');
+
+            Route::post('values/reorder', [TeamValueController::class, 'reorder']);
+            Route::post('values', [TeamValueController::class, 'store']);
+            Route::put('values/{value}', [TeamValueController::class, 'update'])->whereNumber('value');
+            Route::delete('values/{value}', [TeamValueController::class, 'destroy'])->whereNumber('value');
         });
 
 
