@@ -44,6 +44,10 @@ use App\Http\Controllers\Api\FaqPageController;
 use App\Http\Controllers\Api\Admin\FaqController;
 use App\Http\Controllers\Api\Admin\FaqCategoryController;
 use App\Http\Controllers\Api\Admin\FaqQuestionController;
+use App\Http\Controllers\Api\ConsultationPageController;
+use App\Http\Controllers\Api\Admin\ConsultationController;
+use App\Http\Controllers\Api\Admin\ConsultationItemController;
+use App\Http\Controllers\Api\Admin\ConsultationLeadController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -65,6 +69,9 @@ Route::get('gallery', [GalleryPageController::class, 'index']);
 Route::get('medical-accommodation', [AccommodationPageController::class, 'index']);
 Route::post('medical-accommodation/requests', [AccommodationPageController::class, 'storeBooking'])->middleware('throttle:5,1');
 Route::get('faq', [FaqPageController::class, 'index']);
+/* ---------- MEDICAL CONSULTATION (website) ---------- */
+Route::get('medical-consultation', [ConsultationPageController::class, 'index']);
+Route::post('medical-consultation/requests', [ConsultationPageController::class, 'storeRequest'])->middleware('throttle:5,1');
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -256,7 +263,7 @@ Route::prefix('admin')->group(function () {
         });
 
 
-                Route::middleware('permission:home')->prefix('faq')->group(function () {
+        Route::middleware('permission:home')->prefix('faq')->group(function () {
             Route::get('/', [FaqController::class, 'index']);
             Route::put('settings', [FaqController::class, 'updateSettings']);
 
@@ -269,6 +276,26 @@ Route::prefix('admin')->group(function () {
             Route::post('questions', [FaqQuestionController::class, 'store']);
             Route::put('questions/{id}', [FaqQuestionController::class, 'update'])->whereNumber('id');
             Route::delete('questions/{id}', [FaqQuestionController::class, 'destroy'])->whereNumber('id');
+        });
+
+
+        /* ---------- MEDICAL CONSULTATION (admin) ---------- */
+        Route::middleware('permission:medical_services')->prefix('medical-consultation')->group(function () {
+            Route::get('/', [ConsultationController::class, 'index']);
+            Route::put('settings', [ConsultationController::class, 'updateSettings']);
+
+            Route::get('requests', [ConsultationLeadController::class, 'index']);
+            Route::get('requests/export', [ConsultationLeadController::class, 'export']);
+            Route::put('requests/{lead}', [ConsultationLeadController::class, 'update'])->whereNumber('lead');
+            Route::delete('requests/{lead}', [ConsultationLeadController::class, 'destroy'])->whereNumber('lead');
+            Route::put('requests/{lead}', [ConsultationLeadController::class, 'update'])->whereNumber('lead');
+            Route::delete('requests/{lead}', [ConsultationLeadController::class, 'destroy'])->whereNumber('lead');
+
+            $lists = ['highlights', 'offers', 'faqs'];
+            Route::post('{list}/reorder', [ConsultationItemController::class, 'reorder'])->whereIn('list', $lists);
+            Route::post('{list}', [ConsultationItemController::class, 'store'])->whereIn('list', $lists);
+            Route::put('{list}/{id}', [ConsultationItemController::class, 'update'])->whereIn('list', $lists)->whereNumber('id');
+            Route::delete('{list}/{id}', [ConsultationItemController::class, 'destroy'])->whereIn('list', $lists)->whereNumber('id');
         });
 
         /* Pore notun admin API emon kore add koro:
