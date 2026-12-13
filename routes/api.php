@@ -40,6 +40,10 @@ use App\Http\Controllers\Api\AccommodationPageController;
 use App\Http\Controllers\Api\Admin\AccommodationController;
 use App\Http\Controllers\Api\Admin\AccommodationItemController;
 use App\Http\Controllers\Api\Admin\AccommodationBookingController;
+use App\Http\Controllers\Api\FaqPageController;
+use App\Http\Controllers\Api\Admin\FaqController;
+use App\Http\Controllers\Api\Admin\FaqCategoryController;
+use App\Http\Controllers\Api\Admin\FaqQuestionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +64,7 @@ Route::get('sister-concerns', [SisterPageController::class, 'index']);
 Route::get('gallery', [GalleryPageController::class, 'index']);
 Route::get('medical-accommodation', [AccommodationPageController::class, 'index']);
 Route::post('medical-accommodation/requests', [AccommodationPageController::class, 'storeBooking'])->middleware('throttle:5,1');
+Route::get('faq', [FaqPageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -250,6 +255,21 @@ Route::prefix('admin')->group(function () {
             Route::delete('{list}/{id}', [AccommodationItemController::class, 'destroy'])->whereIn('list', $lists)->whereNumber('id');
         });
 
+
+                Route::middleware('permission:home')->prefix('faq')->group(function () {
+            Route::get('/', [FaqController::class, 'index']);
+            Route::put('settings', [FaqController::class, 'updateSettings']);
+
+            Route::post('categories/reorder', [FaqCategoryController::class, 'reorder']);
+            Route::post('categories', [FaqCategoryController::class, 'store']);
+            Route::put('categories/{id}', [FaqCategoryController::class, 'update'])->whereNumber('id');
+            Route::delete('categories/{id}', [FaqCategoryController::class, 'destroy'])->whereNumber('id');
+
+            Route::post('questions/reorder', [FaqQuestionController::class, 'reorder']);
+            Route::post('questions', [FaqQuestionController::class, 'store']);
+            Route::put('questions/{id}', [FaqQuestionController::class, 'update'])->whereNumber('id');
+            Route::delete('questions/{id}', [FaqQuestionController::class, 'destroy'])->whereNumber('id');
+        });
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
