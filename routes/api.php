@@ -36,6 +36,10 @@ use App\Http\Controllers\Api\GalleryPageController;
 use App\Http\Controllers\Api\Admin\GalleryController;
 use App\Http\Controllers\Api\Admin\GalleryCategoryController;
 use App\Http\Controllers\Api\Admin\GalleryPhotoController;
+use App\Http\Controllers\Api\AccommodationPageController;
+use App\Http\Controllers\Api\Admin\AccommodationController;
+use App\Http\Controllers\Api\Admin\AccommodationItemController;
+use App\Http\Controllers\Api\Admin\AccommodationBookingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,6 +58,8 @@ Route::get('about', [AboutController::class, 'index']);
 Route::get('team', [TeamController::class, 'index']);
 Route::get('sister-concerns', [SisterPageController::class, 'index']);
 Route::get('gallery', [GalleryPageController::class, 'index']);
+Route::get('medical-accommodation', [AccommodationPageController::class, 'index']);
+Route::post('medical-accommodation/requests', [AccommodationPageController::class, 'storeBooking'])->middleware('throttle:5,1');
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -165,7 +171,7 @@ Route::prefix('admin')->group(function () {
 
 
 
-                Route::middleware('permission:company')->prefix('about')->group(function () {
+        Route::middleware('permission:company')->prefix('about')->group(function () {
             Route::get('/', [AdminAboutController::class, 'index']);
             Route::put('settings', [AdminAboutController::class, 'updateSettings']);
 
@@ -186,7 +192,7 @@ Route::prefix('admin')->group(function () {
         });
 
 
-                Route::middleware('permission:company')->prefix('sister-concerns')->group(function () {
+        Route::middleware('permission:company')->prefix('sister-concerns')->group(function () {
             Route::get('/', [SisterController::class, 'index']);
             Route::put('settings', [SisterController::class, 'updateSettings']);
 
@@ -212,7 +218,7 @@ Route::prefix('admin')->group(function () {
         });
 
 
-                Route::middleware('permission:media')->prefix('gallery')->group(function () {
+        Route::middleware('permission:media')->prefix('gallery')->group(function () {
             Route::get('/', [GalleryController::class, 'index']);
             Route::put('settings', [GalleryController::class, 'updateSettings']);
 
@@ -228,6 +234,21 @@ Route::prefix('admin')->group(function () {
             Route::delete('photos/{photo}', [GalleryPhotoController::class, 'destroy'])->whereNumber('photo');
         });
 
+
+        Route::middleware('permission:medical_services')->prefix('medical-accommodation')->group(function () {
+            Route::get('/', [AccommodationController::class, 'index']);
+            Route::put('settings', [AccommodationController::class, 'updateSettings']);
+
+            Route::get('bookings', [AccommodationBookingController::class, 'index']);
+            Route::put('bookings/{booking}', [AccommodationBookingController::class, 'update'])->whereNumber('booking');
+            Route::delete('bookings/{booking}', [AccommodationBookingController::class, 'destroy'])->whereNumber('booking');
+
+            $lists = ['stays', 'features', 'faqs'];
+            Route::post('{list}/reorder', [AccommodationItemController::class, 'reorder'])->whereIn('list', $lists);
+            Route::post('{list}', [AccommodationItemController::class, 'store'])->whereIn('list', $lists);
+            Route::put('{list}/{id}', [AccommodationItemController::class, 'update'])->whereIn('list', $lists)->whereNumber('id');
+            Route::delete('{list}/{id}', [AccommodationItemController::class, 'destroy'])->whereIn('list', $lists)->whereNumber('id');
+        });
 
 
         /* Pore notun admin API emon kore add koro:
