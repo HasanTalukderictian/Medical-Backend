@@ -54,6 +54,10 @@ use App\Http\Controllers\Api\TelePageController;
 use App\Http\Controllers\Api\Admin\TeleController;
 use App\Http\Controllers\Api\Admin\TeleItemController;
 use App\Http\Controllers\Api\Admin\DoctorAppointmentRequestController;
+use App\Http\Controllers\Api\AirAmbulancePageController;
+use App\Http\Controllers\Api\Admin\AirAmbulanceController;
+use App\Http\Controllers\Api\Admin\AirItemController;
+use App\Http\Controllers\Api\Admin\AirRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -80,6 +84,8 @@ Route::get('medical-consultation', [ConsultationPageController::class, 'index'])
 Route::post('medical-consultation/requests', [ConsultationPageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('doctor-appointment', [DoctorAppointmentPageController::class, 'index']);
 Route::post('doctor-appointment/requests', [DoctorAppointmentPageController::class, 'storeRequest'])->middleware('throttle:5,1');
+Route::get('air-ambulance', [AirAmbulancePageController::class, 'index']);
+Route::post('air-ambulance/requests', [AirAmbulancePageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('tele-consultation', [TelePageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
@@ -330,6 +336,24 @@ Route::prefix('admin')->group(function () {
             Route::post('{list}', [TeleItemController::class, 'store'])->whereIn('list', $teleLists);
             Route::put('{list}/{id}', [TeleItemController::class, 'update'])->whereIn('list', $teleLists)->whereNumber('id');
             Route::delete('{list}/{id}', [TeleItemController::class, 'destroy'])->whereIn('list', $teleLists)->whereNumber('id');
+        });
+
+
+        Route::middleware('permission:medical_services')->prefix('air-ambulance')->group(function () {
+            Route::get('/', [AirAmbulanceController::class, 'index']);
+            Route::put('settings', [AirAmbulanceController::class, 'updateSettings']);
+
+            // Website theke asha request ("requests" age, karon niche {list} ache)
+            Route::get('requests', [AirRequestController::class, 'index']);
+            Route::get('requests/export', [AirRequestController::class, 'export']);
+            Route::put('requests/{airRequest}', [AirRequestController::class, 'update'])->whereNumber('airRequest');
+            Route::delete('requests/{airRequest}', [AirRequestController::class, 'destroy'])->whereNumber('airRequest');
+
+            $airLists = ['services', 'benefits', 'steps'];
+            Route::post('{list}/reorder', [AirItemController::class, 'reorder'])->whereIn('list', $airLists);
+            Route::post('{list}', [AirItemController::class, 'store'])->whereIn('list', $airLists);
+            Route::put('{list}/{id}', [AirItemController::class, 'update'])->whereIn('list', $airLists)->whereNumber('id');
+            Route::delete('{list}/{id}', [AirItemController::class, 'destroy'])->whereIn('list', $airLists)->whereNumber('id');
         });
 
         /* Pore notun admin API emon kore add koro:
