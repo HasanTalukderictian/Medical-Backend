@@ -58,6 +58,10 @@ use App\Http\Controllers\Api\AirAmbulancePageController;
 use App\Http\Controllers\Api\Admin\AirAmbulanceController;
 use App\Http\Controllers\Api\Admin\AirItemController;
 use App\Http\Controllers\Api\Admin\AirRequestController;
+use App\Http\Controllers\Api\MedicinePageController;
+use App\Http\Controllers\Api\Admin\MedicineController;
+use App\Http\Controllers\Api\Admin\MedicineItemController;
+use App\Http\Controllers\Api\Admin\MedicineRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -86,6 +90,8 @@ Route::get('doctor-appointment', [DoctorAppointmentPageController::class, 'index
 Route::post('doctor-appointment/requests', [DoctorAppointmentPageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('air-ambulance', [AirAmbulancePageController::class, 'index']);
 Route::post('air-ambulance/requests', [AirAmbulancePageController::class, 'storeRequest'])->middleware('throttle:5,1');
+Route::get('medicine', [MedicinePageController::class, 'index']);
+Route::post('medicine/requests', [MedicinePageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('tele-consultation', [TelePageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
@@ -355,6 +361,31 @@ Route::prefix('admin')->group(function () {
             Route::put('{list}/{id}', [AirItemController::class, 'update'])->whereIn('list', $airLists)->whereNumber('id');
             Route::delete('{list}/{id}', [AirItemController::class, 'destroy'])->whereIn('list', $airLists)->whereNumber('id');
         });
+
+
+
+        Route::get('medicine/prescription/{medicineRequest}/{index}', [MedicineRequestController::class, 'showFile'])
+    ->whereNumber('medicineRequest')->whereNumber('index')
+    ->middleware('signed')->name('medicine.prescription');
+
+// 3) ADMIN — admin group er VITORE (jekhane air-ambulance admin routes ache):
+Route::middleware('permission:medical_services')->prefix('medicine')->group(function () {
+    Route::get('/', [MedicineController::class, 'index']);
+    Route::put('settings', [MedicineController::class, 'updateSettings']);
+
+    // Website theke asha request ("requests" age, karon niche {list} ache)
+    Route::get('requests', [MedicineRequestController::class, 'index']);
+    Route::get('requests/export', [MedicineRequestController::class, 'export']);
+    Route::get('requests/{medicineRequest}/files/{index}/link', [MedicineRequestController::class, 'fileLink'])->whereNumber('medicineRequest')->whereNumber('index');
+    Route::put('requests/{medicineRequest}', [MedicineRequestController::class, 'update'])->whereNumber('medicineRequest');
+    Route::delete('requests/{medicineRequest}', [MedicineRequestController::class, 'destroy'])->whereNumber('medicineRequest');
+
+    $medLists = ['pillars', 'steps', 'categories'];
+    Route::post('{list}/reorder', [MedicineItemController::class, 'reorder'])->whereIn('list', $medLists);
+    Route::post('{list}', [MedicineItemController::class, 'store'])->whereIn('list', $medLists);
+    Route::put('{list}/{id}', [MedicineItemController::class, 'update'])->whereIn('list', $medLists)->whereNumber('id');
+    Route::delete('{list}/{id}', [MedicineItemController::class, 'destroy'])->whereIn('list', $medLists)->whereNumber('id');
+});
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
