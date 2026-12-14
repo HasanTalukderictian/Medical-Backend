@@ -50,6 +50,9 @@ use App\Http\Controllers\Api\Admin\ConsultationItemController;
 use App\Http\Controllers\Api\Admin\ConsultationLeadController;
 use App\Http\Controllers\Api\DoctorAppointmentPageController;
 use App\Http\Controllers\Api\Admin\DoctorAppointmentController;
+use App\Http\Controllers\Api\TelePageController;
+use App\Http\Controllers\Api\Admin\TeleController;
+use App\Http\Controllers\Api\Admin\TeleItemController;
 use App\Http\Controllers\Api\Admin\DoctorAppointmentRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -77,6 +80,7 @@ Route::get('medical-consultation', [ConsultationPageController::class, 'index'])
 Route::post('medical-consultation/requests', [ConsultationPageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('doctor-appointment', [DoctorAppointmentPageController::class, 'index']);
 Route::post('doctor-appointment/requests', [DoctorAppointmentPageController::class, 'storeRequest'])->middleware('throttle:5,1');
+Route::get('tele-consultation', [TelePageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -312,6 +316,20 @@ Route::prefix('admin')->group(function () {
             Route::get('requests/export', [DoctorAppointmentRequestController::class, 'export']);
             Route::put('requests/{appointment}', [DoctorAppointmentRequestController::class, 'update'])->whereNumber('appointment');
             Route::delete('requests/{appointment}', [DoctorAppointmentRequestController::class, 'destroy'])->whereNumber('appointment');
+        });
+
+
+
+        // 3) Admin group er VITORE (jekhane medical-consultation / doctor-appointment admin routes ache):
+        Route::middleware('permission:medical_services')->prefix('tele-consultation')->group(function () {
+            Route::get('/', [TeleController::class, 'index']);
+            Route::put('settings', [TeleController::class, 'updateSettings']);
+
+            $teleLists = ['highlights', 'steps', 'notices'];
+            Route::post('{list}/reorder', [TeleItemController::class, 'reorder'])->whereIn('list', $teleLists);
+            Route::post('{list}', [TeleItemController::class, 'store'])->whereIn('list', $teleLists);
+            Route::put('{list}/{id}', [TeleItemController::class, 'update'])->whereIn('list', $teleLists)->whereNumber('id');
+            Route::delete('{list}/{id}', [TeleItemController::class, 'destroy'])->whereIn('list', $teleLists)->whereNumber('id');
         });
 
         /* Pore notun admin API emon kore add koro:
