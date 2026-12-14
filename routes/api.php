@@ -48,6 +48,9 @@ use App\Http\Controllers\Api\ConsultationPageController;
 use App\Http\Controllers\Api\Admin\ConsultationController;
 use App\Http\Controllers\Api\Admin\ConsultationItemController;
 use App\Http\Controllers\Api\Admin\ConsultationLeadController;
+use App\Http\Controllers\Api\DoctorAppointmentPageController;
+use App\Http\Controllers\Api\Admin\DoctorAppointmentController;
+use App\Http\Controllers\Api\Admin\DoctorAppointmentRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -72,6 +75,8 @@ Route::get('faq', [FaqPageController::class, 'index']);
 /* ---------- MEDICAL CONSULTATION (website) ---------- */
 Route::get('medical-consultation', [ConsultationPageController::class, 'index']);
 Route::post('medical-consultation/requests', [ConsultationPageController::class, 'storeRequest'])->middleware('throttle:5,1');
+Route::get('doctor-appointment', [DoctorAppointmentPageController::class, 'index']);
+Route::post('doctor-appointment/requests', [DoctorAppointmentPageController::class, 'storeRequest'])->middleware('throttle:5,1');
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -296,6 +301,17 @@ Route::prefix('admin')->group(function () {
             Route::post('{list}', [ConsultationItemController::class, 'store'])->whereIn('list', $lists);
             Route::put('{list}/{id}', [ConsultationItemController::class, 'update'])->whereIn('list', $lists)->whereNumber('id');
             Route::delete('{list}/{id}', [ConsultationItemController::class, 'destroy'])->whereIn('list', $lists)->whereNumber('id');
+        });
+
+
+        Route::middleware('permission:medical_services')->prefix('doctor-appointment')->group(function () {
+            Route::get('/', [DoctorAppointmentController::class, 'index']);
+            Route::put('settings', [DoctorAppointmentController::class, 'updateSettings']);
+
+            Route::get('requests', [DoctorAppointmentRequestController::class, 'index']);
+            Route::get('requests/export', [DoctorAppointmentRequestController::class, 'export']);
+            Route::put('requests/{appointment}', [DoctorAppointmentRequestController::class, 'update'])->whereNumber('appointment');
+            Route::delete('requests/{appointment}', [DoctorAppointmentRequestController::class, 'destroy'])->whereNumber('appointment');
         });
 
         /* Pore notun admin API emon kore add koro:
