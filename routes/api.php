@@ -65,6 +65,10 @@ use App\Http\Controllers\Api\Admin\MedicineRequestController;
 use App\Http\Controllers\Api\ContactPageController;
 use App\Http\Controllers\Api\Admin\ContactController;
 use App\Http\Controllers\Api\Admin\ContactPerkController;
+use App\Http\Controllers\Api\CareerPageController;
+use App\Http\Controllers\Api\Admin\CareerController;
+use App\Http\Controllers\Api\Admin\CareerJobController;
+use App\Http\Controllers\Api\Admin\CareerApplicationController;
 use App\Http\Controllers\Api\Admin\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
@@ -99,6 +103,9 @@ Route::get('medicine', [MedicinePageController::class, 'index']);
 Route::post('medicine/requests', [MedicinePageController::class, 'storeRequest'])->middleware('throttle:5,1');
 Route::get('tele-consultation', [TelePageController::class, 'index']);
 Route::get('contact', [ContactPageController::class, 'index']);
+Route::get('career', [CareerPageController::class, 'index']);
+Route::get('career/jobs/{id}', [CareerPageController::class, 'show'])->whereNumber('id');
+Route::post('career/applications', [CareerPageController::class, 'storeApplication'])->middleware('throttle:5,1');
 Route::post('contact/messages', [ContactPageController::class, 'storeMessage'])->middleware('throttle:5,1');
 /*
 |--------------------------------------------------------------------------
@@ -409,6 +416,23 @@ Route::prefix('admin')->group(function () {
             Route::post('perks', [ContactPerkController::class, 'store']);
             Route::put('perks/{id}', [ContactPerkController::class, 'update'])->whereNumber('id');
             Route::delete('perks/{id}', [ContactPerkController::class, 'destroy'])->whereNumber('id');
+        });
+
+
+        Route::middleware('permission:career')->prefix('career')->group(function () {
+            Route::get('/', [CareerController::class, 'index']);
+            Route::put('settings', [CareerController::class, 'updateSettings']);
+
+            Route::post('jobs/reorder', [CareerJobController::class, 'reorder']);
+            Route::post('jobs', [CareerJobController::class, 'store']);
+            Route::put('jobs/{id}', [CareerJobController::class, 'update'])->whereNumber('id');
+            Route::delete('jobs/{id}', [CareerJobController::class, 'destroy'])->whereNumber('id');
+
+            Route::get('applications', [CareerApplicationController::class, 'index']);
+            Route::get('applications/export', [CareerApplicationController::class, 'export']);
+            Route::get('applications/{careerApplication}/cv', [CareerApplicationController::class, 'cv'])->whereNumber('careerApplication');
+            Route::put('applications/{careerApplication}', [CareerApplicationController::class, 'update'])->whereNumber('careerApplication');
+            Route::delete('applications/{careerApplication}', [CareerApplicationController::class, 'destroy'])->whereNumber('careerApplication');
         });
 
         /* Pore notun admin API emon kore add koro:
