@@ -79,6 +79,8 @@ use App\Http\Controllers\Api\Admin\AirTicketItemController;
 use App\Http\Controllers\Api\Admin\AirTicketRequestController;
 use App\Http\Controllers\Api\EventPageController;
 use App\Http\Controllers\Api\Admin\EventController;
+use App\Http\Controllers\Api\HospitalPageController;
+use App\Http\Controllers\Api\Admin\HospitalController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -120,6 +122,8 @@ Route::post('contact/messages', [ContactPageController::class, 'storeMessage'])-
 Route::get('air-ticket', [AirTicketPageController::class, 'index']);
 Route::post('air-ticket/requests', [AirTicketPageController::class, 'store'])->middleware('throttle:5,1');
 Route::get('events', [EventPageController::class, 'index']);
+Route::get('hospitals', [HospitalPageController::class, 'index']);
+Route::get('hospitals/{slug}', [HospitalPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -484,6 +488,13 @@ Route::prefix('admin')->group(function () {
             Route::put('{event}', [EventController::class, 'update'])->whereNumber('event');
             Route::delete('{event}', [EventController::class, 'destroy'])->whereNumber('event');
         });
+
+        Route::middleware('permission:hospitals')->prefix('hospitals')->group(function () {
+    Route::get('/', [HospitalController::class, 'index']);
+    Route::post('/', [HospitalController::class, 'store']);
+    Route::put('{hospital}', [HospitalController::class, 'update'])->whereNumber('hospital');
+    Route::delete('{hospital}', [HospitalController::class, 'destroy'])->whereNumber('hospital');
+});
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
