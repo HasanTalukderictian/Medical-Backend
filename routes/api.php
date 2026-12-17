@@ -73,6 +73,10 @@ use App\Http\Controllers\Api\Admin\ContactMessageController;
 use App\Http\Controllers\Api\MedicalVisaPageController;
 use App\Http\Controllers\Api\Admin\MedicalVisaController;
 use App\Http\Controllers\Api\Admin\MedicalVisaItemController;
+use App\Http\Controllers\Api\AirTicketPageController;
+use App\Http\Controllers\Api\Admin\AirTicketController;
+use App\Http\Controllers\Api\Admin\AirTicketItemController;
+use App\Http\Controllers\Api\Admin\AirTicketRequestController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -111,6 +115,8 @@ Route::get('medical-visa', [MedicalVisaPageController::class, 'index']);
 Route::get('career/jobs/{id}', [CareerPageController::class, 'show'])->whereNumber('id');
 Route::post('career/applications', [CareerPageController::class, 'storeApplication'])->middleware('throttle:5,1');
 Route::post('contact/messages', [ContactPageController::class, 'storeMessage'])->middleware('throttle:5,1');
+Route::get('air-ticket', [AirTicketPageController::class, 'index']);
+Route::post('air-ticket/requests', [AirTicketPageController::class, 'store'])->middleware('throttle:5,1');
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -450,6 +456,23 @@ Route::prefix('admin')->group(function () {
             Route::post('{type}', [MedicalVisaItemController::class, 'store'])->whereIn('type', ['countries', 'services', 'steps']);
             Route::put('{type}/{id}', [MedicalVisaItemController::class, 'update'])->whereIn('type', ['countries', 'services', 'steps'])->whereNumber('id');
             Route::delete('{type}/{id}', [MedicalVisaItemController::class, 'destroy'])->whereIn('type', ['countries', 'services', 'steps'])->whereNumber('id');
+        });
+
+
+        Route::middleware('permission:non_medical_services')->prefix('air-ticket')->group(function () {
+            Route::get('/', [AirTicketController::class, 'index']);
+            Route::put('settings', [AirTicketController::class, 'updateSettings']);
+
+            // website theke asha flight request
+            Route::get('requests', [AirTicketRequestController::class, 'index']);
+            Route::put('requests/{id}', [AirTicketRequestController::class, 'update'])->whereNumber('id');
+            Route::delete('requests/{id}', [AirTicketRequestController::class, 'destroy'])->whereNumber('id');
+
+            // {type} = routes | steps
+            Route::post('{type}/reorder', [AirTicketItemController::class, 'reorder'])->whereIn('type', ['routes', 'steps']);
+            Route::post('{type}', [AirTicketItemController::class, 'store'])->whereIn('type', ['routes', 'steps']);
+            Route::put('{type}/{id}', [AirTicketItemController::class, 'update'])->whereIn('type', ['routes', 'steps'])->whereNumber('id');
+            Route::delete('{type}/{id}', [AirTicketItemController::class, 'destroy'])->whereIn('type', ['routes', 'steps'])->whereNumber('id');
         });
 
         /* Pore notun admin API emon kore add koro:
