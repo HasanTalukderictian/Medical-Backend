@@ -70,6 +70,9 @@ use App\Http\Controllers\Api\Admin\CareerController;
 use App\Http\Controllers\Api\Admin\CareerJobController;
 use App\Http\Controllers\Api\Admin\CareerApplicationController;
 use App\Http\Controllers\Api\Admin\ContactMessageController;
+use App\Http\Controllers\Api\MedicalVisaPageController;
+use App\Http\Controllers\Api\Admin\MedicalVisaController;
+use App\Http\Controllers\Api\Admin\MedicalVisaItemController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -104,6 +107,7 @@ Route::post('medicine/requests', [MedicinePageController::class, 'storeRequest']
 Route::get('tele-consultation', [TelePageController::class, 'index']);
 Route::get('contact', [ContactPageController::class, 'index']);
 Route::get('career', [CareerPageController::class, 'index']);
+Route::get('medical-visa', [MedicalVisaPageController::class, 'index']);
 Route::get('career/jobs/{id}', [CareerPageController::class, 'show'])->whereNumber('id');
 Route::post('career/applications', [CareerPageController::class, 'storeApplication'])->middleware('throttle:5,1');
 Route::post('contact/messages', [ContactPageController::class, 'storeMessage'])->middleware('throttle:5,1');
@@ -433,6 +437,19 @@ Route::prefix('admin')->group(function () {
             Route::get('applications/{careerApplication}/cv', [CareerApplicationController::class, 'cv'])->whereNumber('careerApplication');
             Route::put('applications/{careerApplication}', [CareerApplicationController::class, 'update'])->whereNumber('careerApplication');
             Route::delete('applications/{careerApplication}', [CareerApplicationController::class, 'destroy'])->whereNumber('careerApplication');
+        });
+
+
+
+        Route::middleware('permission:non_medical_services')->prefix('medical-visa')->group(function () {
+            Route::get('/', [MedicalVisaController::class, 'index']);
+            Route::put('settings', [MedicalVisaController::class, 'updateSettings']);
+
+            // {type} = countries | services | steps
+            Route::post('{type}/reorder', [MedicalVisaItemController::class, 'reorder'])->whereIn('type', ['countries', 'services', 'steps']);
+            Route::post('{type}', [MedicalVisaItemController::class, 'store'])->whereIn('type', ['countries', 'services', 'steps']);
+            Route::put('{type}/{id}', [MedicalVisaItemController::class, 'update'])->whereIn('type', ['countries', 'services', 'steps'])->whereNumber('id');
+            Route::delete('{type}/{id}', [MedicalVisaItemController::class, 'destroy'])->whereIn('type', ['countries', 'services', 'steps'])->whereNumber('id');
         });
 
         /* Pore notun admin API emon kore add koro:
