@@ -77,6 +77,8 @@ use App\Http\Controllers\Api\AirTicketPageController;
 use App\Http\Controllers\Api\Admin\AirTicketController;
 use App\Http\Controllers\Api\Admin\AirTicketItemController;
 use App\Http\Controllers\Api\Admin\AirTicketRequestController;
+use App\Http\Controllers\Api\EventPageController;
+use App\Http\Controllers\Api\Admin\EventController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -117,6 +119,7 @@ Route::post('career/applications', [CareerPageController::class, 'storeApplicati
 Route::post('contact/messages', [ContactPageController::class, 'storeMessage'])->middleware('throttle:5,1');
 Route::get('air-ticket', [AirTicketPageController::class, 'index']);
 Route::post('air-ticket/requests', [AirTicketPageController::class, 'store'])->middleware('throttle:5,1');
+Route::get('events', [EventPageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -473,6 +476,13 @@ Route::prefix('admin')->group(function () {
             Route::post('{type}', [AirTicketItemController::class, 'store'])->whereIn('type', ['routes', 'steps']);
             Route::put('{type}/{id}', [AirTicketItemController::class, 'update'])->whereIn('type', ['routes', 'steps'])->whereNumber('id');
             Route::delete('{type}/{id}', [AirTicketItemController::class, 'destroy'])->whereIn('type', ['routes', 'steps'])->whereNumber('id');
+        });
+
+        Route::middleware('permission:media')->prefix('events')->group(function () {
+            Route::get('/', [EventController::class, 'index']);
+            Route::post('/', [EventController::class, 'store']);
+            Route::put('{event}', [EventController::class, 'update'])->whereNumber('event');
+            Route::delete('{event}', [EventController::class, 'destroy'])->whereNumber('event');
         });
 
         /* Pore notun admin API emon kore add koro:
