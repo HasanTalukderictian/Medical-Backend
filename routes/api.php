@@ -81,6 +81,9 @@ use App\Http\Controllers\Api\EventPageController;
 use App\Http\Controllers\Api\Admin\EventController;
 use App\Http\Controllers\Api\HospitalPageController;
 use App\Http\Controllers\Api\Admin\HospitalController;
+use App\Http\Controllers\Api\Admin\ProfileController;
+use App\Http\Controllers\Api\Admin\SettingController;
+use App\Http\Controllers\Api\SettingPageController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -124,6 +127,7 @@ Route::post('air-ticket/requests', [AirTicketPageController::class, 'store'])->m
 Route::get('events', [EventPageController::class, 'index']);
 Route::get('hospitals', [HospitalPageController::class, 'index']);
 Route::get('hospitals/{slug}', [HospitalPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
+Route::get('settings', [SettingPageController::class, 'index']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -490,11 +494,21 @@ Route::prefix('admin')->group(function () {
         });
 
         Route::middleware('permission:hospitals')->prefix('hospitals')->group(function () {
-    Route::get('/', [HospitalController::class, 'index']);
-    Route::post('/', [HospitalController::class, 'store']);
-    Route::put('{hospital}', [HospitalController::class, 'update'])->whereNumber('hospital');
-    Route::delete('{hospital}', [HospitalController::class, 'destroy'])->whereNumber('hospital');
-});
+            Route::get('/', [HospitalController::class, 'index']);
+            Route::post('/', [HospitalController::class, 'store']);
+            Route::put('{hospital}', [HospitalController::class, 'update'])->whereNumber('hospital');
+            Route::delete('{hospital}', [HospitalController::class, 'destroy'])->whereNumber('hospital');
+        });
+
+        Route::get('profile', [ProfileController::class, 'show']);
+        Route::put('profile', [ProfileController::class, 'update']);
+        Route::put('profile/password', [ProfileController::class, 'password']);
+
+        // Settings: shudhu 'settings' permission
+        Route::middleware('permission:settings')->prefix('settings')->group(function () {
+            Route::get('/', [SettingController::class, 'index']);
+            Route::put('/', [SettingController::class, 'update']);
+        });
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
