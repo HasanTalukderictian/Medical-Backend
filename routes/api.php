@@ -84,7 +84,12 @@ use App\Http\Controllers\Api\Admin\HospitalController;
 use App\Http\Controllers\Api\Admin\ProfileController;
 use App\Http\Controllers\Api\Admin\SettingController;
 use App\Http\Controllers\Api\SettingPageController;
+use App\Http\Controllers\Api\PickDropBookingController;
+use App\Http\Controllers\Api\Admin\PickDropBookingController as AdminPickDropBookingController;
 
+use App\Http\Controllers\Api\PickDropPageController;
+
+use App\Http\Controllers\Api\Admin\PickDropPageController as AdminPickDropPageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -128,6 +133,9 @@ Route::get('events', [EventPageController::class, 'index']);
 Route::get('hospitals', [HospitalPageController::class, 'index']);
 Route::get('hospitals/{slug}', [HospitalPageController::class, 'show'])->where('slug', '[a-z0-9-]+');
 Route::get('settings', [SettingPageController::class, 'index']);
+Route::post('pick-drop/bookings', [PickDropBookingController::class, 'store'])->middleware('throttle:5,1');
+Route::get('pick-drop', [PickDropPageController::class, 'index']);
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -509,6 +517,20 @@ Route::prefix('admin')->group(function () {
             Route::get('/', [SettingController::class, 'index']);
             Route::put('/', [SettingController::class, 'update']);
         });
+
+
+
+       Route::middleware('permission:non_medical_services')->prefix('pick-drop')->group(function () {
+    // Page er lekha
+    Route::get('page', [AdminPickDropPageController::class, 'show']);
+    Route::put('page', [AdminPickDropPageController::class, 'update']);
+
+    // Website theke asha booking
+    Route::get('bookings', [AdminPickDropBookingController::class, 'index']);
+    Route::get('bookings/export', [AdminPickDropBookingController::class, 'export']);
+    Route::put('bookings/{id}', [AdminPickDropBookingController::class, 'update'])->whereNumber('id');
+    Route::delete('bookings/{id}', [AdminPickDropBookingController::class, 'destroy'])->whereNumber('id');
+});
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {

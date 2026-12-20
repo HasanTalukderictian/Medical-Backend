@@ -14,6 +14,9 @@ use Illuminate\Validation\Rule;
  */
 class StoreAirTicketRequestRequest extends FormRequest
 {
+    /** Website er "From" shob shomoy ei city (AirTicket.jsx er FROM_CITY er shathe mil thakte hobe) */
+    public const FROM_CITY = 'Dhaka';
+
     public function authorize(): bool
     {
         return true;
@@ -46,7 +49,8 @@ class StoreAirTicketRequestRequest extends FormRequest
 
         return [
             'trip' => ['required', Rule::in(AirTicketRequest::TRIPS)],
-            'from_city' => $city,
+            // From shob shomoy Dhaka (admin er city list e Dhaka na thakleo chole)
+            'from_city' => ['required', 'string', Rule::in([self::FROM_CITY])],
             'to_city' => array_merge($city, ['different:from_city']),
             // "yesterday": user er phone er time zone alada holeo aj er date atkabe na
             'depart_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:yesterday', 'before:+2 years'],
@@ -64,7 +68,7 @@ class StoreAirTicketRequestRequest extends FormRequest
             'trip.required' => 'Choose round trip or one way.',
             'trip.in' => 'Choose round trip or one way.',
             'from_city.required' => 'Select departure city',
-            'from_city.in' => 'Select a city from the list',
+            'from_city.in' => 'Departure city must be '.self::FROM_CITY,
             'to_city.required' => 'Select destination',
             'to_city.in' => 'Select a city from the list',
             'to_city.different' => 'Destination must be different',
