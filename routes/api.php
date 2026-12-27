@@ -90,6 +90,12 @@ use App\Http\Controllers\Api\Admin\PickDropBookingController as AdminPickDropBoo
 use App\Http\Controllers\Api\PickDropPageController;
 
 use App\Http\Controllers\Api\Admin\PickDropPageController as AdminPickDropPageController;
+
+
+use App\Http\Controllers\Api\PackageController;
+use App\Http\Controllers\Api\PackageQueryController;
+use App\Http\Controllers\Api\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Api\Admin\PackageQueryController as AdminPackageQueryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -135,6 +141,9 @@ Route::get('hospitals/{slug}', [HospitalPageController::class, 'show'])->where('
 Route::get('settings', [SettingPageController::class, 'index']);
 Route::post('pick-drop/bookings', [PickDropBookingController::class, 'store'])->middleware('throttle:5,1');
 Route::get('pick-drop', [PickDropPageController::class, 'index']);
+
+Route::get('packages', [PackageController::class, 'index']);
+Route::post('package-queries', [PackageQueryController::class, 'store'])->middleware('throttle:5,1');
 
 /*
 |--------------------------------------------------------------------------
@@ -520,17 +529,35 @@ Route::prefix('admin')->group(function () {
 
 
 
-       Route::middleware('permission:non_medical_services')->prefix('pick-drop')->group(function () {
-    // Page er lekha
-    Route::get('page', [AdminPickDropPageController::class, 'show']);
-    Route::put('page', [AdminPickDropPageController::class, 'update']);
+        Route::middleware('permission:non_medical_services')->prefix('pick-drop')->group(function () {
+            // Page er lekha
+            Route::get('page', [AdminPickDropPageController::class, 'show']);
+            Route::put('page', [AdminPickDropPageController::class, 'update']);
 
-    // Website theke asha booking
-    Route::get('bookings', [AdminPickDropBookingController::class, 'index']);
-    Route::get('bookings/export', [AdminPickDropBookingController::class, 'export']);
-    Route::put('bookings/{id}', [AdminPickDropBookingController::class, 'update'])->whereNumber('id');
-    Route::delete('bookings/{id}', [AdminPickDropBookingController::class, 'destroy'])->whereNumber('id');
-});
+            // Website theke asha booking
+            Route::get('bookings', [AdminPickDropBookingController::class, 'index']);
+            Route::get('bookings/export', [AdminPickDropBookingController::class, 'export']);
+            Route::put('bookings/{id}', [AdminPickDropBookingController::class, 'update'])->whereNumber('id');
+            Route::delete('bookings/{id}', [AdminPickDropBookingController::class, 'destroy'])->whereNumber('id');
+        });
+
+
+
+        Route::middleware('permission:non_medical_services')->prefix('packages')->group(function () {
+            Route::get('/', [AdminPackageController::class, 'index']);
+            // reorder age, karon niche {id} ache
+            Route::post('reorder', [AdminPackageController::class, 'reorder']);
+            Route::post('/', [AdminPackageController::class, 'store']);
+            Route::put('{id}', [AdminPackageController::class, 'update'])->whereNumber('id');
+            Route::delete('{id}', [AdminPackageController::class, 'destroy'])->whereNumber('id');
+        });
+
+        Route::middleware('permission:non_medical_services')->prefix('package-queries')->group(function () {
+            Route::get('/', [AdminPackageQueryController::class, 'index']);
+            Route::get('export', [AdminPackageQueryController::class, 'export']);
+            Route::put('{id}', [AdminPackageQueryController::class, 'update'])->whereNumber('id');
+            Route::delete('{id}', [AdminPackageQueryController::class, 'destroy'])->whereNumber('id');
+        });
 
         /* Pore notun admin API emon kore add koro:
         Route::middleware('permission:queries')->group(function () {
