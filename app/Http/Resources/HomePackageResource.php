@@ -19,6 +19,7 @@ class HomePackageResource extends JsonResource
             'link' => $this->link,
             'is_popular' => (bool) $this->is_popular,
             'sort_order' => $this->sort_order,
+            'estimated_cost' => $this->estimated_cost,
             'is_active' => (bool) $this->is_active,
             'updated_at' => optional($this->updated_at)->toIso8601String(),
         ];

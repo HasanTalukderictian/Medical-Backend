@@ -27,6 +27,7 @@ class UpdateHomePackageRequest extends StoreHomePackageRequest
             'link' => ['sometimes', 'nullable', 'string', 'max:255', new SiteLink()],
             'is_popular' => ['sometimes', 'boolean'],
             'image' => ['sometimes', ...self::imageRules()],
+            'estimated_cost' => ['nullable', 'string', 'max:60'],
             'remove_image' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];

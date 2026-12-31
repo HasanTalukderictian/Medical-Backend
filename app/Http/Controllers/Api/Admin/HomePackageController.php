@@ -91,6 +91,7 @@ class HomePackageController extends Controller
                 'title' => $request->input('title'),
                 'icon' => $request->input('icon'),
                 'items' => array_values($request->input('items')),
+                'estimated_cost' => $this->cost($request->input('estimated_cost')),
                 'link' => $request->input('link') ?: null,
                 'is_popular' => $request->boolean('is_popular'),
                 'image_path' => $path,
@@ -128,6 +129,9 @@ class HomePackageController extends Controller
 
                 if ($request->has('items')) {
                     $data['items'] = array_values($request->input('items'));
+                }
+                if ($request->has('estimated_cost')) {
+                    $data['estimated_cost'] = $this->cost($request->input('estimated_cost'));
                 }
                 if ($request->has('link')) {
                     $data['link'] = $request->input('link') ?: null;
@@ -202,6 +206,14 @@ class HomePackageController extends Controller
             'message' => 'Order saved',
             'data' => HomePackageResource::collection(HomePackage::ordered()->get()),
         ]);
+    }
+
+    // Estimated cost: extra space muche, khali hole null
+    private function cost($value): ?string
+    {
+        $v = trim((string) $value);
+
+        return $v === '' ? null : preg_replace('/\s+/u', ' ', $v);
     }
 
     private function fail(string $message, int $status = 422): JsonResponse

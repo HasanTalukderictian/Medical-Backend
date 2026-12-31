@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('title', 80);
             $table->string('slug', 100)->unique();
+            $table->string('estimated_cost', 60)->nullable();
             $table->string('icon', 30)->default('heart');
             $table->string('image_path')->nullable();
             $table->json('items');                            // ["Bypass Surgery", "Angioplasty", ...]

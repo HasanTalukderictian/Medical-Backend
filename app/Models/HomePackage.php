@@ -35,7 +35,7 @@ class HomePackage extends Model
 
     protected $fillable = [
         'title', 'slug', 'icon', 'image_path', 'items', 'link', 'is_popular',
-        'sort_order', 'is_active', 'created_by', 'updated_by',
+        'sort_order', 'is_active', 'created_by', 'updated_by','estimated_cost',
     ];
 
     protected $casts = [

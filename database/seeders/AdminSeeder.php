@@ -13,9 +13,9 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
-                'name' => 'Admin',
+                'name' => 'Super Admin',
                 'password' => Hash::make('Medical@12345'),
-                'role' => 'admin',
+                'role' => 'super_admin',
                 'active' => 1,
             ]
         );

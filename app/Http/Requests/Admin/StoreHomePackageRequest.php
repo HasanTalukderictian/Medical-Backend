@@ -61,6 +61,7 @@ class StoreHomePackageRequest extends FormRequest
             'is_popular' => ['sometimes', 'boolean'],
             'image' => ['nullable', ...self::imageRules()],
             'is_active' => ['sometimes', 'boolean'],
+            'estimated_cost' => ['nullable', 'string', 'max:60'],
         ];
     }
 

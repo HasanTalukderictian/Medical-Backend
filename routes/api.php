@@ -90,12 +90,13 @@ use App\Http\Controllers\Api\Admin\PickDropBookingController as AdminPickDropBoo
 use App\Http\Controllers\Api\PickDropPageController;
 
 use App\Http\Controllers\Api\Admin\PickDropPageController as AdminPickDropPageController;
-
+use App\Http\Controllers\Api\TreatmentPlanContentController;
 
 use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\PackageQueryController;
 use App\Http\Controllers\Api\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Api\Admin\PackageQueryController as AdminPackageQueryController;
+use App\Http\Controllers\Api\TreatmentPlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -144,7 +145,8 @@ Route::get('pick-drop', [PickDropPageController::class, 'index']);
 
 Route::get('packages', [PackageController::class, 'index']);
 Route::post('package-queries', [PackageQueryController::class, 'store'])->middleware('throttle:5,1');
-
+Route::post('/treatment-plans', [TreatmentPlanController::class, 'store']);
+Route::get('/treatment-plan/content', [TreatmentPlanContentController::class, 'content']);
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -557,6 +559,20 @@ Route::prefix('admin')->group(function () {
             Route::get('export', [AdminPackageQueryController::class, 'export']);
             Route::put('{id}', [AdminPackageQueryController::class, 'update'])->whereNumber('id');
             Route::delete('{id}', [AdminPackageQueryController::class, 'destroy'])->whereNumber('id');
+        });
+
+
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::get('/treatment-plans', [TreatmentPlanController::class, 'index']);
+            Route::get('/treatment-plans/{treatmentPlan}', [TreatmentPlanController::class, 'show']);
+            Route::put('/treatment-plans/{treatmentPlan}', [TreatmentPlanController::class, 'update']);
+            Route::delete('/treatment-plans/{treatmentPlan}', [TreatmentPlanController::class, 'destroy']);
+            Route::get('/treatment-plan', [TreatmentPlanContentController::class, 'adminIndex']);
+            Route::put('/treatment-plan/settings', [TreatmentPlanContentController::class, 'saveSettings']);
+            Route::post('/treatment-plan/{type}/reorder', [TreatmentPlanContentController::class, 'reorder']);
+            Route::post('/treatment-plan/{type}', [TreatmentPlanContentController::class, 'store']);
+            Route::put('/treatment-plan/{type}/{id}', [TreatmentPlanContentController::class, 'update']);
+            Route::delete('/treatment-plan/{type}/{id}', [TreatmentPlanContentController::class, 'destroy']);
         });
 
         /* Pore notun admin API emon kore add koro:
