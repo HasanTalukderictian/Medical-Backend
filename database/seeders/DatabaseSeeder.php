@@ -18,5 +18,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TreatmentPlanContentSeeder::class,
         ]);
+        $this->call([
+
+            TransportContentSeeder::class,
+            TransportBookingSeeder::class,
+        ]);
     }
 }

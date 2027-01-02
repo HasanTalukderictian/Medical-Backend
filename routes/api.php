@@ -97,6 +97,8 @@ use App\Http\Controllers\Api\PackageQueryController;
 use App\Http\Controllers\Api\Admin\PackageController as AdminPackageController;
 use App\Http\Controllers\Api\Admin\PackageQueryController as AdminPackageQueryController;
 use App\Http\Controllers\Api\TreatmentPlanController;
+use App\Http\Controllers\Api\TransportBookingController;
+use App\Http\Controllers\Api\TransportContentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -147,6 +149,11 @@ Route::get('packages', [PackageController::class, 'index']);
 Route::post('package-queries', [PackageQueryController::class, 'store'])->middleware('throttle:5,1');
 Route::post('/treatment-plans', [TreatmentPlanController::class, 'store']);
 Route::get('/treatment-plan/content', [TreatmentPlanContentController::class, 'content']);
+
+/* ---------- TRANSPORT (website) ---------- */
+Route::get('transport/content', [TransportContentController::class, 'content']);
+Route::post('transport-bookings', [TransportBookingController::class, 'store'])->middleware('throttle:5,1');
+
 /*
 |--------------------------------------------------------------------------
 | ADMIN API  (prefix: /api/admin)
@@ -363,8 +370,6 @@ Route::prefix('admin')->group(function () {
             Route::get('requests/export', [ConsultationLeadController::class, 'export']);
             Route::put('requests/{lead}', [ConsultationLeadController::class, 'update'])->whereNumber('lead');
             Route::delete('requests/{lead}', [ConsultationLeadController::class, 'destroy'])->whereNumber('lead');
-            Route::put('requests/{lead}', [ConsultationLeadController::class, 'update'])->whereNumber('lead');
-            Route::delete('requests/{lead}', [ConsultationLeadController::class, 'destroy'])->whereNumber('lead');
 
             $lists = ['highlights', 'offers', 'faqs'];
             Route::post('{list}/reorder', [ConsultationItemController::class, 'reorder'])->whereIn('list', $lists);
@@ -505,6 +510,25 @@ Route::prefix('admin')->group(function () {
             Route::delete('{type}/{id}', [AirTicketItemController::class, 'destroy'])->whereIn('type', ['routes', 'steps'])->whereNumber('id');
         });
 
+
+        /* ---------- TRANSPORT (admin) ---------- */
+        Route::middleware('permission:non_medical_services')->group(function () {
+            // ---- Transport content ----
+            Route::get('transport', [TransportContentController::class, 'adminIndex']);
+            Route::put('transport/settings', [TransportContentController::class, 'saveSettings']);
+            Route::post('transport/{type}/reorder', [TransportContentController::class, 'reorder']);
+            Route::post('transport/{type}', [TransportContentController::class, 'store']);
+            Route::put('transport/{type}/{id}', [TransportContentController::class, 'update'])->whereNumber('id');
+            Route::delete('transport/{type}/{id}', [TransportContentController::class, 'destroy'])->whereNumber('id');
+
+            // ---- Transport bookings ----
+            Route::get('transport-bookings', [TransportBookingController::class, 'index']);
+            Route::get('transport-bookings/{transportBooking}', [TransportBookingController::class, 'show'])->whereNumber('transportBooking');
+            Route::put('transport-bookings/{transportBooking}', [TransportBookingController::class, 'update'])->whereNumber('transportBooking');
+            Route::delete('transport-bookings/{transportBooking}', [TransportBookingController::class, 'destroy'])->whereNumber('transportBooking');
+        });
+
+
         Route::middleware('permission:media')->prefix('events')->group(function () {
             Route::get('/', [EventController::class, 'index']);
             Route::post('/', [EventController::class, 'store']);
@@ -535,8 +559,6 @@ Route::prefix('admin')->group(function () {
             // Page er lekha
             Route::get('page', [AdminPickDropPageController::class, 'show']);
             Route::put('page', [AdminPickDropPageController::class, 'update']);
-
-            // Website theke asha booking
             Route::get('bookings', [AdminPickDropBookingController::class, 'index']);
             Route::get('bookings/export', [AdminPickDropBookingController::class, 'export']);
             Route::put('bookings/{id}', [AdminPickDropBookingController::class, 'update'])->whereNumber('id');
