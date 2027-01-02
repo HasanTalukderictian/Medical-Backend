@@ -101,6 +101,8 @@ use App\Http\Controllers\Api\TransportBookingController;
 use App\Http\Controllers\Api\TransportContentController;
 use App\Http\Controllers\Api\InterpreterBookingController;
 use App\Http\Controllers\Api\InterpreterContentController;
+use App\Http\Controllers\Api\LocalGuideBookingController;
+use App\Http\Controllers\Api\LocalGuideContentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -157,6 +159,8 @@ Route::get('transport/content', [TransportContentController::class, 'content']);
 Route::post('transport-bookings', [TransportBookingController::class, 'store'])->middleware('throttle:5,1');
 Route::get('interpreter/content', [InterpreterContentController::class, 'content']);
 Route::post('interpreter-bookings', [InterpreterBookingController::class, 'store'])->middleware('throttle:5,1');
+Route::get('local-guide/content', [LocalGuideContentController::class, 'content']);
+Route::post('local-guide-bookings', [LocalGuideBookingController::class, 'store'])->middleware('throttle:5,1');
 
 /*
 |--------------------------------------------------------------------------
@@ -617,6 +621,23 @@ Route::prefix('admin')->group(function () {
             Route::get('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'show'])->whereNumber('interpreterBooking');
             Route::put('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'update'])->whereNumber('interpreterBooking');
             Route::delete('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'destroy'])->whereNumber('interpreterBooking');
+        });
+
+        /* ---------- LOCAL GUIDE (admin) ---------- */
+        Route::middleware('permission:non_medical_services')->group(function () {
+            // content
+            Route::get('local-guide', [LocalGuideContentController::class, 'adminIndex']);
+            Route::put('local-guide/settings', [LocalGuideContentController::class, 'saveSettings']);
+            Route::post('local-guide/{type}/reorder', [LocalGuideContentController::class, 'reorder']);
+            Route::post('local-guide/{type}', [LocalGuideContentController::class, 'store']);
+            Route::put('local-guide/{type}/{id}', [LocalGuideContentController::class, 'update'])->whereNumber('id');
+            Route::delete('local-guide/{type}/{id}', [LocalGuideContentController::class, 'destroy'])->whereNumber('id');
+
+            // bookings
+            Route::get('local-guide-bookings', [LocalGuideBookingController::class, 'index']);
+            Route::get('local-guide-bookings/{localGuideBooking}', [LocalGuideBookingController::class, 'show'])->whereNumber('localGuideBooking');
+            Route::put('local-guide-bookings/{localGuideBooking}', [LocalGuideBookingController::class, 'update'])->whereNumber('localGuideBooking');
+            Route::delete('local-guide-bookings/{localGuideBooking}', [LocalGuideBookingController::class, 'destroy'])->whereNumber('localGuideBooking');
         });
 
         /* Pore notun admin API emon kore add koro:
