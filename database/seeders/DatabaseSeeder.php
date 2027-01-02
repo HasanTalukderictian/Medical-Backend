@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
 
             TransportContentSeeder::class,
             TransportBookingSeeder::class,
+            InterpreterContentSeeder::class,
+            InterpreterBookingSeeder::class,
         ]);
     }
 }

@@ -99,6 +99,8 @@ use App\Http\Controllers\Api\Admin\PackageQueryController as AdminPackageQueryCo
 use App\Http\Controllers\Api\TreatmentPlanController;
 use App\Http\Controllers\Api\TransportBookingController;
 use App\Http\Controllers\Api\TransportContentController;
+use App\Http\Controllers\Api\InterpreterBookingController;
+use App\Http\Controllers\Api\InterpreterContentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -153,6 +155,8 @@ Route::get('/treatment-plan/content', [TreatmentPlanContentController::class, 'c
 /* ---------- TRANSPORT (website) ---------- */
 Route::get('transport/content', [TransportContentController::class, 'content']);
 Route::post('transport-bookings', [TransportBookingController::class, 'store'])->middleware('throttle:5,1');
+Route::get('interpreter/content', [InterpreterContentController::class, 'content']);
+Route::post('interpreter-bookings', [InterpreterBookingController::class, 'store'])->middleware('throttle:5,1');
 
 /*
 |--------------------------------------------------------------------------
@@ -595,6 +599,24 @@ Route::prefix('admin')->group(function () {
             Route::post('/treatment-plan/{type}', [TreatmentPlanContentController::class, 'store']);
             Route::put('/treatment-plan/{type}/{id}', [TreatmentPlanContentController::class, 'update']);
             Route::delete('/treatment-plan/{type}/{id}', [TreatmentPlanContentController::class, 'destroy']);
+        });
+
+
+        /* ---------- INTERPRETER (admin) ---------- */
+        Route::middleware('permission:non_medical_services')->group(function () {
+            // content
+            Route::get('interpreter', [InterpreterContentController::class, 'adminIndex']);
+            Route::put('interpreter/settings', [InterpreterContentController::class, 'saveSettings']);
+            Route::post('interpreter/{type}/reorder', [InterpreterContentController::class, 'reorder']);
+            Route::post('interpreter/{type}', [InterpreterContentController::class, 'store']);
+            Route::put('interpreter/{type}/{id}', [InterpreterContentController::class, 'update'])->whereNumber('id');
+            Route::delete('interpreter/{type}/{id}', [InterpreterContentController::class, 'destroy'])->whereNumber('id');
+
+            // bookings
+            Route::get('interpreter-bookings', [InterpreterBookingController::class, 'index']);
+            Route::get('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'show'])->whereNumber('interpreterBooking');
+            Route::put('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'update'])->whereNumber('interpreterBooking');
+            Route::delete('interpreter-bookings/{interpreterBooking}', [InterpreterBookingController::class, 'destroy'])->whereNumber('interpreterBooking');
         });
 
         /* Pore notun admin API emon kore add koro:
